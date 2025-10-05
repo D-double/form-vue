@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from "vue";
+import { ref, computed } from "vue";
 import useVuelidate from "@vuelidate/core";
 import { helpers, minLength, required, requiredIf, maxLength, numeric, maxValue, minValue } from "@vuelidate/validators";
 import Input from "./Input.vue";
@@ -8,11 +8,12 @@ import { useFormStore } from "../store/form";
 
 const {recordType, removeForm} = useFormStore()
 const {data, index} = defineProps<IListItemProps>();
-const labelField = ref(data.label.join(';'));
+const labelField = ref(data.label.map((elem)=>elem.text).join(';'));
 const selected = ref(data.recordType);
 const show = ref(false);
 const loginField = ref(data.login);
 const passwordField = ref<string | null>(data.password);
+const showPass = computed(()=> selected.value == recordType[1]?.value)
 
 const rules = computed(() => ({
   labelField: {
@@ -53,11 +54,11 @@ const emit = defineEmits<{
 }>()
 const submitForm = () => {
   v.value.$touch(); // проверка и вывод сообщений
-
+  console.log(labelField.value.split(';').map((elem, index)=>({text: elem, id: index})));
   if (v.value.$error) return;
   const newData: IFormData = {
     id: data.id,
-    label: labelField.value.split(';'),
+    label: labelField.value.split(';').map((elem, index)=>({text: elem, id: index})),
     login: loginField.value,
     password: selected.value == recordType[1]?.value ? passwordField.value : null,
     recordType: selected.value
@@ -72,56 +73,25 @@ const submitForm = () => {
 <template>
   <form @focusout="submitForm" class="form">
     <Input name="label" placeholder="Значение" v-model:value="labelField" :error="v.labelField.$errors" type="text" />
-    <select @change="submitForm" name="recordType" v-model="selected" class="input-text">
+    <select class="form__input" @change="submitForm" name="recordType" v-model="selected">
       <option v-for="option in recordType" :key="option.text" :value="option.value">
         {{ option.text }}
       </option>
     </select>
-    <Input name="login" placeholder="Значение" v-model:value="v.loginField.$model" :error="v.loginField.$errors" />
-    <div v-if="selected == recordType[1]?.value" class="form__pass">
+    <Input :active="!showPass" name="login" placeholder="Значение" v-model:value="v.loginField.$model" :error="v.loginField.$errors" />
+    <div class="form__pass" v-if="showPass">
       <Input name="password" placeholder="Пароль" v-model:value="v.passwordField.$model" :error="v.passwordField.$errors" :type="show ? 'text' : 'password'" />
       <button @focusout.stop @click="show = !show" type="button">
         <img v-if="show" src="../assets/img/eye-slash-regular.svg" alt="">
         <img v-else src="../assets/img/eye-regular.svg" alt="">
       </button>
     </div>
-    <button @focusout.stop v-if="index !== undefined" class="form__trash" type="button" @click="()=>{removeForm(data.id)}">
+    <button class="form__trash" @focusout.stop v-if="index !== undefined" type="button" @click="()=>{removeForm(data.id)}">
       <img src="../assets/img/trash-alt-regular.svg" alt="">
     </button>
   </form>
 </template>
 
 <style lang="scss">
-.form {
-  display: grid;
-  gap: 15px;
-  grid-template-columns: repeat(5, 1fr);
 
-  &__pass {
-    position: relative;    
-
-    button {
-      position: absolute;
-      top: 0;
-      right: 0;
-      height: 100%;
-      width: 40px;
-      z-index: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-  }
-
-  &__pass, &__trash {
-    height: 40px;
-    img {
-      // width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-  }
-
-  
-}
 </style>

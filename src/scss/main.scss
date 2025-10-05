@@ -1,0 +1,139 @@
+@import url(./common.scss);
+
+.title {
+  margin: 2rem 0;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+
+  button {
+    font-size: 3rem;
+    border: 1px solid var(--color-gray);
+    border-radius: 0.2rem;
+    line-height: 100%;
+    padding: 0.5rem 1rem;
+  }
+}
+
+.alert {
+  background: var(--bg-gray);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem;
+  border-radius: 0.2rem;
+  margin: 2rem 0;
+}
+
+.header {
+    color: var(--bg-gray);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 99;
+}
+
+.form, .header {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, 1fr) 2rem;
+  margin: 1rem 0;
+
+  @media (max-width: 768px) {  
+    grid-template-columns: repeat(2, 1fr);
+    padding-top: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-gray);
+  }    
+
+  @media (max-width: 400px) {  
+    grid-template-columns: 1fr;
+
+    &>* { grid-column: span 1 !important;}
+  }    
+
+  &__wrapper {
+    position: relative;
+    width: 100%;
+
+    &.active {
+      grid-column: span 2;
+    }
+  }
+
+  &__input,
+  &__select {
+    border: 1px solid var(--bg-gray);
+    padding: 0.5rem 1rem;
+    border-radius: 7px;
+    font-size: 15px;
+    width: 100%;
+
+    &_err {
+      border: 1px solid red;
+    }
+  }
+
+  option {
+    background: var(--bg-gray);
+  }
+
+  &__error {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    transform: translateY(0.4rem);
+    background: var(--bg-gray);
+    font-size: 0.8rem;
+    color: var(--color-gray);
+    padding: 0.2rem;
+    border-radius: 0.2rem;
+    z-index: 3;
+  }
+
+  &__pass {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    input {
+      padding-right: 2.5rem;
+    }
+
+    button {
+      position: absolute;
+      top: 0;
+      right: 0.2rem;
+      height: 100%;
+      width: 2rem;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.2rem;
+    }
+  }
+
+  &__trash {
+    padding: 0.2rem;
+    width: max-content;
+
+    @media (max-width: 768px) {  
+      grid-column: span 2;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+  }
+
+  &__pass,
+  &__trash {
+    height: 2rem;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: var(--image-filter);
+    }
+  }
+}

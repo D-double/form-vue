@@ -25,7 +25,6 @@ export const useFormStore = defineStore("form", {
       this.forms.push(data);
       this.currentId = data.id;
       this.newForm = null;
-      localStorage.setItem('forms_vue', JSON.stringify(this.forms))
     },
     addNewForm(data: IFormData) {
       this.newForm = data;
@@ -34,7 +33,6 @@ export const useFormStore = defineStore("form", {
     removeForm(id: number) {      
       const newForms = this.forms.filter((elem)=> elem.id !== id);
       this.forms = newForms;
-      localStorage.setItem('forms_vue', JSON.stringify(this.forms))
     },
     getLocalForms(){
       const localForms = localStorage.getItem('forms_vue');
@@ -44,6 +42,6 @@ export const useFormStore = defineStore("form", {
         const lastIndex = arrForms.length - 1;
         this.currentId = lastIndex >= 0 ? arrForms[lastIndex].id : 0;
       }
-    }
+    },
   },
 });

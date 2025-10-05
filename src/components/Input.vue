@@ -1,91 +1,36 @@
 <script setup lang="ts">
-import type { IInputProps } from '../types';
-
+import type { IInputProps } from "../types";
 
 const emit = defineEmits(["update:value"]);
-const {error, value='', name, type='text', placeholder, width='300px' } = defineProps<IInputProps>();
+const props = defineProps<IInputProps>();
 
-const updateValue = (e) => {
-  emit("update:value", e.target.value);
+const updateValue = (e: Event) => {
+  const input = e.target as HTMLInputElement;
+  emit("update:value", input.value);
 };
+
 </script>
 
 <template>
-  <div class="form-input" :style="{ maxWidth: width }">
+  <div class="form__wrapper" :class="{active: props.active}">
     <input
-      class="input-text"
-      :type="type"
-      :name="name"
-      :placeholder="placeholder"
-      :value="value"
+      class="form__input"
+      :class="{form__input_err: props.error?.length}"
+      :type="props.type"
+      :name="props.name"
+      :placeholder="props.placeholder"
+      :value="props.value"
       @input="updateValue"
     />
     <TransitionGroup>
-      <div class="form-error" v-for="element of error" :key="element.$uid" >
-        <div class="form-error__message">{{ element.$message }}</div>
+      <div class="form__error" v-for="element of props.error" :key="element.$uid">
+        {{ element.$message }}
       </div>
     </TransitionGroup>
   </div>
 </template>
 
 <style lang="scss">
-.form {
-  &-input {
-    margin-bottom: 30px;
-    position: relative;
-  }
-
-  &-error {
-    background: var(--danger);
-    margin-top: 4px;
-    border-radius: 7px;
-    font-size: 13px;
-    color: #fff;
-    padding: 5px;
-  }
-}
-
-.input {
-  &-text {
-    border: 1px solid var(--primary);
-    padding: 0 10px;
-    height: 40px;
-    border-radius: 7px;
-    font-size: 15px;
-    width: 100%;
-    position: relative;
-    z-index: 1;
-
-    &:focus {
-      & + .input-label {
-        z-index: 1;
-        opacity: 1;
-        top: -20px;
-      }
-    }
-
-    &:not(:placeholder-shown) {
-      & + .input-label {
-        z-index: 1;
-        opacity: 1;
-        top: -20px;
-      }
-    }
-  }
-
-  &-label {
-    font-weight: bold;
-    display: block;
-    position: absolute;
-    top: 20px;
-    opacity: 0;
-    z-index: -1;
-    transition: 0.3s;
-    font-size: 13px;
-    color: var(--primary);
-  }
-}
-
 .v-enter-active,
 .v-leave-active {
   transition: opacity 0.5s ease;
